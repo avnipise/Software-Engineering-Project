@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Grievance - Login/Register</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .tab-container {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            color: #666;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group input:disabled {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+        .otp-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .otp-group input {
+            flex: 1;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+
+        .forgot-password a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .timer {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Student Grievance System</h2>
+        
+        <div class="tab-container">
+            <div class="tab active" onclick="switchTab('login')">Login</div>
+            <div class="tab" onclick="switchTab('register')">Register</div>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <!-- Login Form -->
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="loginEmail" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" required>
+            </div>
+            <div class="forgot-password">
+                <a href="#" onclick="showForgotPassword()">Forgot Password?</a>
+            </div>
+            <button type="submit" class="btn">Login</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+            <div class="form-group">
+                <label>First Name</label>
+                <input type="text" id="firstName" required>
+            </div>
+            <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" id="lastName" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="registerEmail" required>
+            </div>
+            
+            <!-- OTP Section -->
+            <div class="form-group">
+                <button type="button" class="btn btn-secondary" id="getOtpBtn" onclick="sendOtp()">Get OTP</button>
+            </div>
+
+            <div id="otpSection" class="hidden">
+                <div class="form-group">
+                    <label>Enter OTP</label>
+                    <div class="otp-group">
+                        <input type="text" id="otp" maxlength="6" placeholder="Enter 6-digit OTP" disabled>
+                        <button type="button" class="btn" id="verifyOtpBtn" onclick="verifyOtp()" style="width: auto;" disabled>Verify</button>
+                    </div>
+                </div>
+                <div class="timer" id="timer"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="registerPassword" required disabled>
+            </div>
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <input type="password" id="confirmPassword" required disabled>
+            </div>
+            <button type="submit" class="btn" id="registerBtn" disabled>Register</button>
+        </form>
+    </div>
+
+    <script>
+        // ==================== STATE MANAGEMENT ====================
+        let currentTab = 'login';
+        let otpSent = false;
+        let otpVerified = false;
+        let timerInterval;
+        let timeLeft = 60;
+        let generatedOtp = null;
+        let otpEmail = null;
+
+        // ==================== STORAGE (Simulating Database) ====================
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+
+        // Save users to localStorage
+        function saveUsers() {
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        // ==================== TAB SWITCHING ====================
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Update active tab
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (tab === 'login') {
+                document.getElementById('loginForm').classList.remove('hidden');
+                document.getElementById('registerForm').classList.add('hidden');
+                clearMessage();
+            } else {
+                document.getElementById('loginForm').classList.add('hidden');
+                document.getElementById('registerForm').classList.remove('hidden');
+                resetRegistrationForm();
+            }
+        }
+
+        // ==================== REGISTRATION FUNCTIONS ====================
+        function resetRegistrationForm() {
+            otpSent = false;
+            otpVerified = false;
+            generatedOtp = null;
+            otpEmail = null;
+            
+            document.getElementById('otpSection').classList.add('hidden');
+            document.getElementById('getOtpBtn').disabled = false;
+            document.getElementById('otp').disabled = true;
+            document.getElementById('otp').value = '';
+            document.getElementById('verifyOtpBtn').disabled = true;
+            document.getElementById('registerPassword').disabled = true;
+            document.getElementById('confirmPassword').disabled = true;
+            document.getElementById('registerBtn').disabled = true;
+            
+            clearInterval(timerInterval);
+            document.getElementById('timer').innerHTML = '';
+        }
+
+        function sendOtp() {
+            const email = document.getElementById('registerEmail').value;
+            
+            if (!email || !validateEmail(email)) {
+                showMessage('Please enter a valid email', 'error');
+                return;
+            }
+
+            // Check if email already registered
+            if (users.find(u => u.email === email)) {
+                showMessage('Email already registered! Please login.', 'error');
+                return;
+            }
+
+            // Generate 6-digit OTP
+            generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+            otpEmail = email;
+
+            // In real scenario, you'd send this via email
+            // For demo, showing in console and alert
+            console.log('OTP for', email, 'is:', generatedOtp);
+            
+            // Simulate sending email
+            simulateEmailSend(email, generatedOtp);
+
+            otpSent = true;
+            document.getElementById('otpSection').classList.remove('hidden');
+            document.getElementById('otp').disabled = false;
+            document.getElementById('verifyOtpBtn').disabled = false;
+            document.getElementById('getOtpBtn').disabled = true;
+            
+            startTimer(60);
+            showMessage('OTP sent successfully! Check console/email for demo OTP.', 'success');
+        }
+
+        function simulateEmailSend(email, otp) {
+            // This simulates email sending
+            // In production, replace with actual email API
+            alert(`📧 Demo Mode: OTP for ${email} is: ${otp}\n\n(In production, this would be sent via email)`);
+            
+            // You can also show in a nice popup for demo
+            const demoDiv = document.createElement('div');
+            demoDiv.style.position = 'fixed';
+            demoDiv.style.top = '20px';
+            demoDiv.style.right = '20px';
+            demoDiv.style.backgroundColor = '#333';
+            demoDiv.style.color = 'white';
+            demoDiv.style.padding = '15px';
+            demoDiv.style.borderRadius = '10px';
+            demoDiv.style.zIndex = '9999';
+            demoDiv.style.boxShadow = '0 5px 15px rgba(0,0,0,0.3)';
+            demoDiv.innerHTML = `
+                <strong>📧 Demo OTP:</strong><br>
+                Email: ${email}<br>
+                OTP: <span style="color: #ffd700; font-size: 20px;">${otp}</span><br>
+                <small>(This is just for demo)</small>
+            `;
+            document.body.appendChild(demoDiv);
+            
+            setTimeout(() => {
+                demoDiv.remove();
+            }, 10000);
+        }
+
+        function verifyOtp() {
+            const email = document.getElementById('registerEmail').value;
+            const enteredOtp = document.getElementById('otp').value;
+
+            if (!enteredOtp || enteredOtp.length !== 6) {
+                showMessage('Please enter a valid 6-digit OTP', 'error');
+                return;
+            }
+
+            // Verify OTP
+            if (enteredOtp === generatedOtp && email === otpEmail) {
+                otpVerified = true;
+                document.getElementById('otp').disabled = true;
+                document.getElementById('verifyOtpBtn').disabled = true;
+                document.getElementById('registerPassword').disabled = false;
+                document.getElementById('confirmPassword').disabled = false;
+                document.getElementById('registerBtn').disabled = false;
+                
+                clearInterval(timerInterval);
+                document.getElementById('timer').innerHTML = '';
+                showMessage('✅ OTP verified successfully! Please complete registration.', 'success');
+            } else {
+                showMessage('❌ Invalid OTP. Please try again.', 'error');
+            }
+        }
+
+        function startTimer(seconds) {
+            timeLeft = seconds;
+            document.getElementById('timer').innerHTML = `⏰ OTP expires in ${timeLeft} seconds`;
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').innerHTML = `⏰ OTP expires in ${timeLeft} seconds`;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('timer').innerHTML = '⌛ OTP expired. Please request again.';
+                    document.getElementById('otp').disabled = true;
+                    document.getElementById('verifyOtpBtn').disabled = true;
+                    document.getElementById('getOtpBtn').disabled = false;
+                    otpSent = false;
+                    generatedOtp = null;
+                    showMessage('OTP expired. Please request new OTP.', 'error');
+                }
+            }, 1000);
+        }
+
+        // ==================== LOGIN HANDLER ====================
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            // Find user
+            const user = users.find(u => u.email === email);
+
+            if (!user) {
+                showMessage('❌ No account found with this email!', 'error');
+                return;
+            }
+
+            // In real app, use bcrypt for password comparison
+            // For demo, we're using simple comparison
+            if (user.password === password) {
+                showMessage('✅ Login successful! Redirecting...', 'success');
+                
+                // Store current user
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html'; // Redirect to dashboard
+                }, 2000);
+            } else {
+                showMessage('❌ Invalid password!', 'error');
+            }
+        }
+
+        // ==================== REGISTER HANDLER ====================
+        function handleRegister(event) {
+            event.preventDefault();
+
+            if (!otpVerified) {
+                showMessage('❌ Please verify OTP first!', 'error');
+                return;
+            }
+
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            // Validation
+            if (!firstName || !lastName || !email || !password) {
+                showMessage('All fields are required!', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showMessage('❌ Passwords do not match!', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showMessage('❌ Password must be at least 6 characters!', 'error');
+                return;
+            }
+
+            // Check if user already exists
+            if (users.find(u => u.email === email)) {
+                showMessage('❌ User already exists!', 'error');
+                return;
+            }
+
+            // Create new user
+            const newUser = {
+                id: users.length + 1,
+                firstName,
+                lastName,
+                email,
+                password, // In production, hash this password
+                createdAt: new Date().toISOString()
+            };
+
+            users.push(newUser);
+            saveUsers();
+
+            showMessage('✅ Registration successful! Please login.', 'success');
+            
+            // Reset form and switch to login
+            setTimeout(() => {
+                switchTab('login');
+                resetRegistrationForm();
+                
+                // Pre-fill login email
+                document.getElementById('loginEmail').value = email;
+            }, 2000);
+        }
+
+        // ==================== FORGOT PASSWORD ====================
+        function showForgotPassword() {
+            const email = prompt('Enter your email address:');
+            
+            if (email) {
+                const user = users.find(u => u.email === email);
+                
+                if (user) {
+                    alert(`📧 Password reset link sent to ${email}\n(Demo - Your password is: ${user.password})`);
+                } else {
+                    alert('❌ Email not found!');
+                }
+            }
+        }
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function showMessage(msg, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.className = `message ${type}`;
+            messageDiv.innerHTML = msg;
+            
+            setTimeout(() => {
+                clearMessage();
+            }, 5000);
+        }
+
+        function clearMessage() {
+            const messageDiv = document.getElementById('message');
+            messageDiv.className = 'message';
+            messageDiv.innerHTML = '';
+        }
+
+        // ==================== DEMO ACCOUNTS ====================
+        // Add demo users for testing
+        function initDemoUsers() {
+            if (users.length === 0) {
+                users.push({
+                    id: 1,
+                    firstName: 'Demo',
+                    lastName: 'User',
+                    email: 'demo@student.com',
+                    password: 'demo123',
+                    createdAt: new Date().toISOString()
+                });
+                saveUsers();
+            }
+        }
+
+        // Initialize demo users
+        initDemoUsers();
+
+        // ==================== AUTO-FILL DEMO (Optional) ====================
+        function fillDemoLogin() {
+            document.getElementById('loginEmail').value = 'demo@student.com';
+            document.getElementById('loginPassword').value = 'demo123';
+        }
+
+        // Auto-fill demo credentials (comment out if not needed)
+        window.onload = function() {
+            fillDemoLogin();
+        };
+    </script>
+</body>
+</html>
